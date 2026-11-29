@@ -1,10 +1,15 @@
 /* Сцена сайта: появление блоков, прогресс, прожектор, наклон карточек, пыль, занавес.
-   Без библиотек. Всё движение отключается при prefers-reduced-motion. */
+   В первой загрузке библиотек нет: Motion лежит в assets/vendor/motion.min.js и
+   грузится только по вызову window.siteMotion(). Всё движение отключается при
+   prefers-reduced-motion. */
 (() => {
   "use strict";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const scriptBase = document.currentScript && document.currentScript.src
+    ? new URL(".", document.currentScript.src).href
+    : "";
 
   /* 1. блоки появляются при прокрутке (виньетка гаснет вместе с ними) */
   const reveals = document.querySelectorAll(".reveal");
@@ -1214,6 +1219,29 @@
     });
     arm();
   })();
+
+  /* 11. Motion (motiondivision/motion, MIT): доступен по требованию, а не сразу.
+     window.siteMotion() -> Promise<Motion|null>. Скрипт грузится один раз и
+     кэшируется промисом; при prefers-reduced-motion возвращается null, чтобы
+     страница оставалась неподвижной. */
+  let motionRequest = null;
+  window.siteMotion = function siteMotion() {
+    if (reduced) return Promise.resolve(null);
+    if (window.Motion) return Promise.resolve(window.Motion);
+    if (motionRequest) return motionRequest;
+    motionRequest = new Promise((resolve, reject) => {
+      const tag = document.createElement("script");
+      tag.src = scriptBase + "assets/vendor/motion.min.js";
+      tag.async = true;
+      tag.onload = () => resolve(window.Motion || null);
+      tag.onerror = () => {
+        motionRequest = null;
+        reject(new Error("Motion failed to load"));
+      };
+      document.head.appendChild(tag);
+    });
+    return motionRequest;
+  };
 
 })();
 

@@ -40,7 +40,8 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
 | `flyer.css` | The club flyer at the bottom of the home page: a smoked-acrylic neon lightbox, a metal bracket, a small smile stamp, the track lyric and the stuck chorus |
 | `collages.css` | The backstage wall: poster frames on metal clips, a slight tilt, numbered captions and the lightbox |
 | `collages.js` | The collages lightbox: full poster, caption, prev/next, Escape and the animated antrakt loop |
-| `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket, footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract |
+| `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket, footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract - and `window.siteMotion()`, the on-demand loader for Motion |
+| `assets/vendor/motion.min.js` | Motion (motiondivision/motion, v14.14.0, MIT): `animate`, `scroll`, `inView`, `stagger`, `spring`, `motionValue`. Never loaded on page open; only fetched when a page calls `window.siteMotion()` |
 | `assets/` | Banner, key art, tier icons, Driven By Desire art, Telegram posters |
 
 ## Notes for maintainers
@@ -74,6 +75,21 @@ Gothic clown: black and white with a crimson accent `#992D22`. Fonts: Pirata One
 The page is a stage, not a screenshot. The home hero is built from live layers instead of one image: a portrait medallion with a ring of chasing bulbs, a spotlight cone from above, the studio name, the tagline and a diamond row, all sitting in the same light as the rest of the scene. Behind it: film grain, breathing crimson light, two sweeping spotlights, drifting haze, velvet folds at the edges, marquee bulbs running under the menu and above the footer, and dust in the beam. Section headings wipe in once as they appear, command rows catch a light sweep on hover, cards tilt, the read-progress line follows the scroll, the painted grin draws itself, and a curtain parts on the first visit per session. The headline glitch runs on the home page only.
 
 Everything moves on `transform`/`opacity` only, without libraries. All of it turns off under `prefers-reduced-motion: reduce`, and the heavy layers (folds, beams, haze, cursor light, dust, curtain) are hidden on screens narrower than 720 px.
+
+### Motion on demand
+
+The scene still runs on hand-written CSS and JS, but the [Motion](https://github.com/motiondivision/motion) library is vendored at `assets/vendor/motion.min.js` (v14.14.0, MIT, see `motion.LICENSE.txt`) for the cases where hand-written keyframes stop paying off: springy hover, scroll-linked values, `inView` staggering, layout moves.
+
+Nothing is downloaded when a page opens. A page asks for it and gets the ready library:
+
+```js
+window.siteMotion().then(({ animate, inView }) => {
+  animate(".command-row", { y: [8, 0], opacity: [0, 1] }, { delay: 0.05, duration: 0.4 });
+  inView(".poster", (el) => animate(el, { opacity: [0, 1] }, { duration: 0.3 }));
+});
+```
+
+The script is injected once, the promise is cached, and under `prefers-reduced-motion: reduce` the call resolves to `null` without touching the network - so reduced-motion pages stay as still as they are today.
 
 The neon signs reshuffle on every load: fourteen texts come out of a pool of twenty-six and land in the side gutters, two beside the mask section and twelve scattered down the page. The scattered signs are laid out by their measured height, so two panels on the same side never overlap, and the layout is recalculated when images load, on resize and after every text swap. On wide screens (1560 px and up) one of the scattered signs swaps its text every few seconds, so the wall keeps buzzing; narrower screens keep only the two signs beside the mask.
 
