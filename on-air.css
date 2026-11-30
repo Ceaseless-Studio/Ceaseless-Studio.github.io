@@ -14,6 +14,7 @@
   --neon-soft: 255, 133, 111;
   position: relative;
   width: 208px;
+  transform-origin: 50% -27px; /* качается вокруг верхних концов подвесов */
   padding: 15px 18px 12px;
   border: 1px solid rgba(255, 108, 86, .18);
   border-radius: 4px;
@@ -47,6 +48,20 @@
 .on-air:not(.is-cold)::before { opacity: .5; }
 
 .on-air.is-steady::before { animation: on-air-breathe 7.5s ease-in-out infinite; }
+
+/* после зажигания лампа покачивается на подвесах: толкнули воздухом и она пошла */
+.on-air.is-steady { animation: on-air-sway 9s cubic-bezier(.45, .05, .55, .95) .7s infinite; }
+
+@keyframes on-air-sway {
+  0% { transform: rotate(0deg); }
+  13% { transform: rotate(1.5deg); }
+  29% { transform: rotate(-1.9deg); }
+  45% { transform: rotate(1deg); }
+  59% { transform: rotate(-.62deg); }
+  73% { transform: rotate(.3deg); }
+  85% { transform: rotate(-.14deg); }
+  100% { transform: rotate(0deg); }
+}
 
 /* подвесы: две жилы от панели вверх, к нижней кромке меню */
 .on-air-wire {
@@ -189,6 +204,7 @@ html.night .on-air-sub { color: rgba(255, 205, 196, .62); }
 
   .on-air {
     width: 168px;
+    transform-origin: 50% -19px;
     padding: 12px 14px 10px;
   }
 
@@ -201,6 +217,7 @@ html.night .on-air-sub { color: rgba(255, 205, 196, .62); }
 @media (prefers-reduced-motion: reduce) {
   .on-air.is-lit .on-air-word,
   .on-air.is-lit .on-air-tube,
+  .on-air.is-steady,
   .on-air.is-steady::before { animation: none !important; }
 
   .on-air.is-steady::before { opacity: .5; }
