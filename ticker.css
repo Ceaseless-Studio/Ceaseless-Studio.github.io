@@ -1,0 +1,78 @@
+/* бегущая строка под меню: тонкая афишная лента, повторяющая одну и ту же фразу */
+.ticker {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: rgba(10, 8, 8, .5);
+  /* под меню висят лампочки шатра: оставляем им полосу, ленту опускаем ниже */
+  margin-top: 9px;
+  padding: 9px 0 10px;
+  /* по краям лента растворяется, чтобы не обрывалась ножом */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-run 64s linear infinite;
+  will-change: transform;
+}
+
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-run {
+  padding-right: 2.4rem;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .64rem;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(238, 226, 220, .62);
+}
+
+.ticker-run b {
+  color: rgba(255, 138, 110, .92);
+  font-weight: 400;
+  text-shadow: 0 0 12px rgba(255, 90, 60, .45);
+}
+
+@keyframes ticker-run {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+html.night .ticker {
+  background: rgba(8, 5, 6, .62);
+}
+
+html.night .ticker-run {
+  color: rgba(244, 232, 226, .55);
+}
+
+html.night .ticker-run b {
+  color: rgba(255, 146, 118, .95);
+}
+
+/* при выключенных эффектах лента стоит по центру одной строкой */
+@media (prefers-reduced-motion: reduce) {
+  .ticker {
+    display: flex;
+    justify-content: center;
+  }
+
+  .ticker-track {
+    animation: none;
+  }
+
+  .ticker-run {
+    padding-right: 0;
+  }
+
+  .ticker-run + .ticker-run {
+    display: none;
+  }
+}

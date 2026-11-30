@@ -149,3 +149,10 @@ html.night .admit-ticket {
     transition: opacity .35s ease;
   }
 }
+/* билет можно стянуть с места: Motion гасит css-переход, пока его держат */
+.admit-ticket.is-held {
+  transition: none;
+  cursor: grabbing;
+  user-select: none;
+  touch-action: none;
+}

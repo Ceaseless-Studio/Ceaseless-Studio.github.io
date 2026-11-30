@@ -28,6 +28,9 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
     <link rel="stylesheet" href="fortune.css">
 <link rel="stylesheet" href="collages.css">
 <link rel="stylesheet" href="f60.css">
+<link rel="stylesheet" href="on-air.css">
+<link rel="stylesheet" href="ticker.css">
+<link rel="stylesheet" href="act-rail.css">
 </head>
 <body class="home">
 <nav>
@@ -42,6 +45,34 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
   </div>
   <div class="progress" aria-hidden="true"></div>
 </nav>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+<span class="ticker-run">TONIGHT &#9670; 18+ &#9670; <b>NO SIGNAL</b> &#9670; SEATS ARE A LIE &#9670; DOORS NEVER CLOSE &#9670; TONIGHT &#9670; 18+ &#9670; <b>NO SIGNAL</b> &#9670; SEATS ARE A LIE &#9670; DOORS NEVER CLOSE &#9670; </span>
+<span class="ticker-run">TONIGHT &#9670; 18+ &#9670; <b>NO SIGNAL</b> &#9670; SEATS ARE A LIE &#9670; DOORS NEVER CLOSE &#9670; TONIGHT &#9670; 18+ &#9670; <b>NO SIGNAL</b> &#9670; SEATS ARE A LIE &#9670; DOORS NEVER CLOSE &#9670; </span>
+</div>
+</div>
+
+<div class="on-air-rig">
+  <div class="on-air" role="note">
+    <span class="on-air-wire on-air-wire--l" aria-hidden="true"></span>
+    <span class="on-air-wire on-air-wire--r" aria-hidden="true"></span>
+    <span class="on-air-tube" aria-hidden="true"></span>
+    <p class="on-air-word">ON AIR</p>
+    <p class="on-air-sub"><span class="on-air-dot" aria-hidden="true"></span>ceaseless studio</p>
+  </div>
+</div>
+
+
+<aside class="act-rail" aria-hidden="true">
+  <span class="act-rail-track"><span class="act-rail-fill"></span></span>
+  <ol class="act-rail-list">
+    <li class="act-rail-item is-active" data-act="act-stage"><b>I</b><span>the stage</span></li>
+    <li class="act-rail-item" data-act="f60"><b>II</b><span>the signs</span></li>
+    <li class="act-rail-item" data-act="act-wall"><b>III</b><span>the wall</span></li>
+    <li class="act-rail-item" data-act="act-booth"><b>IV</b><span>the booth</span></li>
+  </ol>
+</aside>
 
 <main class="wrap">
   <header class="hero">
@@ -74,7 +105,7 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
 
   <div class="divider">&#9670; &#9671; &#9670; &#9671; &#9670;</div>
 
-  <section class="reveal mask-section">
+  <section class="reveal mask-section" id="act-stage">
     <h2>Who's behind the mask</h2>
     <div class="mask-grid">
       <div class="mask-copy">
@@ -174,7 +205,7 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
     </div>
   </section>
 
-  <section class="reveal wall-teaser">
+  <section class="reveal wall-teaser" id="act-wall">
     <h2>Backstage wall</h2>
     <p class="teaser-lead">Every poster that went out on Telegram - paper, tape and neon - is taped to the wall backstage. Five so far.</p>
     <a class="teaser-row" href="collages.html" aria-label="Open the collages page">
@@ -217,7 +248,7 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
     </div>
   </section>
 
-  <section class="reveal">
+  <section class="reveal" id="act-booth">
     <h2>Tools of the trade</h2>
     <div class="badges">
       <span class="badge hot">Python</span>
@@ -331,6 +362,8 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
 <div class="curtain" aria-hidden="true"><i></i><i></i></div>
 
 <script src="site.js" defer></script>
+<script src="on-air.js" defer></script>
+<script src="act-rail.js" defer></script>
 </body>
 </html>
 

@@ -1,10 +1,15 @@
 /* Сцена сайта: появление блоков, прогресс, прожектор, наклон карточек, пыль, занавес.
-   Без библиотек. Всё движение отключается при prefers-reduced-motion. */
+   В первой загрузке библиотек нет: Motion лежит в assets/vendor/motion.min.js и
+   грузится только по вызову window.siteMotion(). Всё движение отключается при
+   prefers-reduced-motion. */
 (() => {
   "use strict";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const scriptBase = document.currentScript && document.currentScript.src
+    ? new URL(".", document.currentScript.src).href
+    : "";
 
   /* 1. блоки появляются при прокрутке (виньетка гаснет вместе с ними) */
   const reveals = document.querySelectorAll(".reveal");
@@ -687,15 +692,70 @@
       '<span class="admit-sub">the show never stops</span>' +
       '<span class="admit-stub"><span class="admit-no">No. 013</span><span class="admit-code" aria-hidden="true"></span></span>';
     let going = false;
+    let dragged = 0;
+    let wasDragged = false;
+    let startX = 0;
+    let startY = 0;
+    let dragArmed = false;
     const putAway = () => {
       if (going) return;
       going = true;
       try { localStorage.setItem(ADMIT_KEY, "1"); } catch (e) { /* приватный режим */ }
+      ticket.style.transform = "";
       ticket.classList.add("is-going");
       ticket.classList.remove("is-in");
       setTimeout(() => ticket.remove(), 620);
     };
-    ticket.addEventListener("click", putAway);
+
+    /* билет можно стянуть с места: Motion подхватывает его на первом касании */
+    const armDrag = () => {
+      if (dragArmed || reduced || typeof window.siteMotion !== "function") return;
+      dragArmed = true;
+      window
+        .siteMotion()
+        .then((Motion) => {
+          if (!Motion || typeof Motion.drag !== "function") return;
+          try {
+            Motion.drag(ticket, {
+              elastic: 0.4,
+              momentum: false,
+              snapToOrigin: true,
+              onStart: (event) => {
+                dragged = 0;
+                if (event && typeof event.clientX === "number") {
+                  startX = event.clientX;
+                  startY = event.clientY;
+                }
+                ticket.classList.add("is-held");
+              },
+              onMove: (event, info) => {
+                if (info && info.offset) {
+                  dragged = Math.hypot(info.offset.x, info.offset.y);
+                } else if (event && typeof event.clientX === "number") {
+                  dragged = Math.hypot(event.clientX - startX, event.clientY - startY);
+                }
+                if (dragged > 12) wasDragged = true;
+              },
+              onEnd: () => {
+                ticket.classList.remove("is-held");
+                if (dragged > 90) putAway();
+                dragged = 0;
+                /* клик прилетает сразу за pointerup: гасим его, чтобы бросок не считался нажатием */
+                setTimeout(() => { wasDragged = false; }, 320);
+              },
+            });
+          } catch (e) {
+            /* без перетаскивания билет живёт как раньше */
+          }
+        })
+        .catch(() => {});
+    };
+    ticket.addEventListener("pointerdown", armDrag);
+
+    ticket.addEventListener("click", () => {
+      if (wasDragged) return;
+      putAway();
+    });
     ticket.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
         e.preventDefault();
@@ -703,7 +763,11 @@
       }
     });
     document.body.appendChild(ticket);
-    setTimeout(() => ticket.classList.add("is-in"), reduced ? 400 : 1400);
+    setTimeout(() => {
+      ticket.classList.add("is-in");
+      /* библиотеку подтягиваем сразу после выезда билета, чтобы первый же жест работал */
+      armDrag();
+    }, reduced ? 400 : 1400);
   })();
 
   /* 14. вывеска APPLAUSE в футере: клик запускает овацию */
@@ -1214,6 +1278,29 @@
     });
     arm();
   })();
+
+  /* 11. Motion (motiondivision/motion, MIT): доступен по требованию, а не сразу.
+     window.siteMotion() -> Promise<Motion|null>. Скрипт грузится один раз и
+     кэшируется промисом; при prefers-reduced-motion возвращается null, чтобы
+     страница оставалась неподвижной. */
+  let motionRequest = null;
+  window.siteMotion = function siteMotion() {
+    if (reduced) return Promise.resolve(null);
+    if (window.Motion) return Promise.resolve(window.Motion);
+    if (motionRequest) return motionRequest;
+    motionRequest = new Promise((resolve, reject) => {
+      const tag = document.createElement("script");
+      tag.src = scriptBase + "assets/vendor/motion.min.js";
+      tag.async = true;
+      tag.onload = () => resolve(window.Motion || null);
+      tag.onerror = () => {
+        motionRequest = null;
+        reject(new Error("Motion failed to load"));
+      };
+      document.head.appendChild(tag);
+    });
+    return motionRequest;
+  };
 
 })();
 
