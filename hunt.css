@@ -90,7 +90,7 @@
   align-items: center;
   gap: 7px;
   padding: 7px 11px;
-  border: 1px solid rgba(226, 69, 44, .35);
+  border: 1px solid rgba(var(--hunt), .35);
   border-radius: 999px;
   background: rgba(13, 11, 12, .82);
   color: var(--muted);
@@ -99,7 +99,7 @@
   text-transform: uppercase;
   cursor: default;
   backdrop-filter: blur(6px);
-  box-shadow: 0 0 18px rgba(192, 50, 36, .12);
+  box-shadow: 0 0 18px rgba(var(--hunt), .12);
 }
 
 /* лого-улыбка вместо точки: счётчик стал пятью трубками */
@@ -153,7 +153,7 @@
 
 .hunt-count.is-complete {
   color: var(--accent-hi);
-  border-color: rgba(226, 69, 44, .7);
+  border-color: rgba(var(--hunt), .7);
   cursor: pointer;
   animation: hunt-pulse 2.4s ease-in-out infinite;
 }
@@ -165,7 +165,7 @@
 
 @keyframes hunt-pulse {
   0%, 100% { box-shadow: 0 0 0 rgba(192, 64, 47, 0); }
-  50% { box-shadow: 0 0 18px rgba(192, 64, 47, .4); }
+  50% { box-shadow: 0 0 18px rgba(var(--hunt), .4); }
 }
 
 .hunt-toast {
