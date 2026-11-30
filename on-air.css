@@ -12,21 +12,30 @@
 .on-air {
   --neon: 255, 74, 52;
   --neon-soft: 255, 133, 111;
+  --on-air-ink: #ffd9d0;
+  --on-air-sub: rgba(255, 190, 180, .5);
+  --on-air-ink-night: #ffe7e0;
+  --on-air-sub-night: rgba(255, 205, 196, .62);
+  --on-air-plate-1: #1c1416;
+  --on-air-plate-2: #0c090a;
+  --on-air-plate-3: #150e10;
+  --on-air-edge: rgba(255, 108, 86, .18);
+  --on-air-inner: rgba(90, 12, 8, .28);
   position: relative;
   width: 208px;
   transform-origin: 50% -27px; /* качается вокруг верхних концов подвесов */
   padding: 15px 18px 12px;
-  border: 1px solid rgba(255, 108, 86, .18);
+  border: 1px solid var(--on-air-edge);
   border-radius: 4px;
   text-align: center;
   background:
     linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, .04) 46%, rgba(255, 255, 255, .01) 52%, transparent 60%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, .014) 0 1px, transparent 1px 4px),
     radial-gradient(90% 70% at 50% 0%, rgba(var(--neon), .1), transparent 62%),
-    linear-gradient(160deg, #1c1416 0%, #0c090a 58%, #150e10 100%);
+    linear-gradient(160deg, var(--on-air-plate-1) 0%, var(--on-air-plate-2) 58%, var(--on-air-plate-3) 100%);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, .025),
-    inset 0 0 28px rgba(90, 12, 8, .28),
+    inset 0 0 28px var(--on-air-inner),
     0 16px 30px rgba(0, 0, 0, .52),
     0 0 30px rgba(var(--neon), .14);
 }
@@ -97,7 +106,7 @@
   line-height: 1.05;
   letter-spacing: .2em;
   text-indent: .2em;
-  color: #ffd9d0;
+  color: var(--on-air-ink);
   text-shadow:
     0 0 3px rgba(var(--neon-soft), .9),
     0 0 10px rgba(var(--neon), .7),
@@ -118,7 +127,7 @@
   text-indent: .24em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: rgba(255, 190, 180, .5);
+  color: var(--on-air-sub);
 }
 
 /* живая точка: лампа горит, студия на связи */
@@ -195,9 +204,9 @@
 }
 
 /* ночью лампа светит жарче, как и остальные вывески */
-html.night .on-air-word { color: #ffe7e0; }
-html.night .on-air { border-color: rgba(255, 120, 96, .26); }
-html.night .on-air-sub { color: rgba(255, 205, 196, .62); }
+html.night .on-air-word { color: var(--on-air-ink-night); }
+html.night .on-air { border-color: rgba(var(--neon), .26); }
+html.night .on-air-sub { color: var(--on-air-sub-night); }
 
 @media (max-width: 620px) {
   .on-air-rig { padding-top: 18px; }
@@ -221,4 +230,33 @@ html.night .on-air-sub { color: rgba(255, 205, 196, .62); }
   .on-air.is-steady::before { animation: none !important; }
 
   .on-air.is-steady::before { opacity: .5; }
+}
+
+/* цвет вывески под тему страницы: у Марии фиолетовый, у Руми холодный синий */
+body.theme-maria .on-air {
+  --neon: 168, 126, 255;
+  --on-air-plate-1: #191425;
+  --on-air-plate-2: #0a0810;
+  --on-air-plate-3: #120e1c;
+  --on-air-edge: rgba(168, 126, 255, .22);
+  --on-air-inner: rgba(46, 20, 86, .3);
+  --neon-soft: 214, 188, 255;
+  --on-air-ink: #eadcff;
+  --on-air-sub: rgba(206, 184, 255, .58);
+  --on-air-ink-night: #f3e9ff;
+  --on-air-sub-night: rgba(220, 200, 255, .68);
+}
+
+body.theme-rumi .on-air {
+  --neon: 96, 198, 255;
+  --on-air-plate-1: #101b22;
+  --on-air-plate-2: #060b0f;
+  --on-air-plate-3: #0b161e;
+  --on-air-edge: rgba(96, 198, 255, .22);
+  --on-air-inner: rgba(12, 54, 86, .3);
+  --neon-soft: 168, 226, 255;
+  --on-air-ink: #dff3ff;
+  --on-air-sub: rgba(178, 220, 255, .58);
+  --on-air-ink-night: #eaf7ff;
+  --on-air-sub-night: rgba(196, 232, 255, .68);
 }

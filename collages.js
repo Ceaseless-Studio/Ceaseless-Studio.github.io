@@ -20,6 +20,10 @@
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* полёт постера: по умолчанию 600 мс, `?fly=NNN` замедляет для проверки */
+  const flyParam = Number((location.search.match(/[?&]fly=(\d+)/) || [])[1]);
+  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 300 : 600)));
+
   /* постеры садятся на стену по очереди: анимацию ведёт Motion, CSS про неё не знает.
      прозрачность намеренно не трогаем - на медленной сети стена успела бы повисеть пустой */
   (() => {
@@ -275,26 +279,37 @@
     }
     mark("open " + index);
 
-    /* летит тот кадр, что уже висит на стене: он загружен, поэтому полёт
-       начинается в тот же кадр; полноразмерный постер догружается под ним */
-    const nat = { w: source.naturalWidth, h: source.naturalHeight };
-    const ghostSrc = source.currentSrc || source.src;
-    const stage = box.querySelector(".lightbox-stage");
+    try {
+      /* летит тот кадр, что уже висит на стене: он загружен, поэтому полёт
+         начинается в тот же кадр; полноразмерный постер догружается под ним */
+      const nat = { w: source.naturalWidth, h: source.naturalHeight };
+      const ghostSrc = source.currentSrc || source.src;
+      const stage = box.querySelector(".lightbox-stage");
 
-    show(index);
-    settleChrome();
-    const size = posterBox(stage, nat);
-    /* размер задаём руками, поэтому место назначения известно сразу:
-       ждать кадр не нужно, полёт стартует в момент клика */
-    img.style.width = size.w + "px";
-    img.style.height = size.h + "px";
-    const to = img.getBoundingClientRect();
-    img.style.visibility = "hidden";
-    fadeCopy(0, FLY);
+      show(index);
+      settleChrome();
+      const size = posterBox(stage, nat);
+      /* размер задаём руками, поэтому место назначения известно сразу:
+         ждать кадр не нужно, полёт стартует в момент клика */
+      img.style.width = size.w + "px";
+      img.style.height = size.h + "px";
+      const to = img.getBoundingClientRect();
+      img.style.visibility = "hidden";
+      fadeCopy(0, FLY);
 
-    fly(from, to, ghostSrc, () => {
-      /* подпись возвращаем к обычному состоянию: если анимация не доиграла
-         (вкладка была свёрнута), она не должна оставить её прозрачной */
+      fly(from, to, ghostSrc, () => {
+        /* подпись возвращаем к обычному состоянию: если анимация не доиграла
+           (вкладка была свёрнута), она не должна оставить её прозрачной */
+        if (copyAnim) {
+          copyAnim.cancel();
+          copyAnim = null;
+        }
+        img.style.visibility = "";
+        img.style.width = "";
+        img.style.height = "";
+      });
+    } catch (error) {
+      /* что-то пошло не так в полёте: кадр всё равно должен быть виден */
       if (copyAnim) {
         copyAnim.cancel();
         copyAnim = null;
@@ -302,7 +317,7 @@
       img.style.visibility = "";
       img.style.width = "";
       img.style.height = "";
-    });
+    }
   }
 
   /* подпись справа догоняет постер: держится скрытой и проявляется к посадке */
@@ -360,7 +375,11 @@
     img.style.visibility = "hidden";
     fadeCopy(1, FLY);
     fadeBackdrop(0);
-    fly(from, to, src, finish);
+    try {
+      fly(from, to, src, finish);
+    } catch (error) {
+      finish();
+    }
   }
 
   /* листаем внутри лайтбокса: кадр сменяется мягко, без перелёта */

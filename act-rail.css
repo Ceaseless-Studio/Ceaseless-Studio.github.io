@@ -1,10 +1,12 @@
 /* нить актов по левому краю главной: точки по секциям и заполнение по скроллу */
 .act-rail {
+  --rail: 255, 120, 96;
   display: none;
 }
 
 @media (min-width: 1320px) {
   .act-rail {
+  --rail: 255, 120, 96;
     position: fixed;
     left: 32px;
     top: 50%;
@@ -32,7 +34,7 @@
   top: 0;
   width: 1px;
   height: 0;
-  background: linear-gradient(180deg, rgba(255, 128, 100, .95), rgba(255, 120, 96, .3));
+  background: linear-gradient(180deg, rgba(var(--rail), .95), rgba(var(--rail), .3));
 }
 
 .act-rail-list {
@@ -68,7 +70,7 @@
 }
 
 .act-rail-jump:focus-visible {
-  outline: 1px dashed rgba(255, 138, 110, .8);
+  outline: 1px dashed rgba(var(--rail), .8);
   outline-offset: 3px;
 }
 
@@ -89,7 +91,7 @@
 }
 
 .act-rail-jump:hover .act-rail-dot {
-  border-color: rgba(255, 150, 124, .8);
+  border-color: rgba(var(--rail), .8);
 }
 
 .act-rail-jump b {
@@ -108,7 +110,7 @@
 }
 
 .act-rail-item.is-active .act-rail-jump b {
-  color: rgba(255, 150, 124, .9);
+  color: rgba(var(--rail), .9);
 }
 
 .act-rail-item.is-active .act-rail-jump span {
@@ -118,9 +120,9 @@
 }
 
 .act-rail-item.is-active .act-rail-dot {
-  border-color: rgba(255, 120, 96, .9);
-  background: rgba(255, 120, 96, .9);
-  box-shadow: 0 0 10px rgba(255, 90, 60, .55);
+  border-color: rgba(var(--rail), .9);
+  background: rgba(var(--rail), .9);
+  box-shadow: 0 0 10px rgba(var(--rail), .55);
 }
 
 html.night .act-rail-track {
@@ -147,3 +149,8 @@ html.night .act-rail-item.is-active .act-rail-jump {
     display: none;
   }
 }
+
+/* нить берёт цвет темы страницы */
+body.theme-maria .act-rail { --rail: 168, 126, 255; }
+
+body.theme-rumi .act-rail { --rail: 96, 198, 255; }
