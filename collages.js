@@ -1,6 +1,7 @@
 /* Стена коллажей: лайтбокс с полным постером, подписью и стрелками.
-   Без библиотек. Постер перелетает из стены в лайтбокс через View Transitions,
-   где их нет - открывается как раньше. Перелёт постера работает и при выключенных эффектах анимации, но короче; прочие анимации уважают prefers-reduced-motion.
+   Без библиотек. Постер срывается со стены и летит в лайтбокс (и обратно) -
+   полёт собран вручную на клоне картинки, поэтому работает в любом браузере
+   и не зависит от системной настройки анимаций, только укорачивается.
    Разметка - collages.html, стили - collages.css. */
 (() => {
   "use strict";
@@ -11,16 +12,18 @@
 
   const img = document.getElementById("lb-img");
   const video = document.getElementById("lb-video");
+  const backdrop = box.querySelector(".lightbox-backdrop");
   const elNo = document.getElementById("lb-no");
   const elTitle = document.getElementById("lb-title");
   const elNote = document.getElementById("lb-note");
   const elCaption = document.getElementById("lb-caption");
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canMorph = typeof document.startViewTransition === "function";
-  const MORPH = "lb-poster";
+  /* ?fly=2500 - замедлить полёт, чтобы разглядеть; по умолчанию 560 мс */
+  const flyParam = Number((location.search.match(/[?&]fly=(\d+)/) || [])[1]);
+  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 300 : 560)));
 
-  /* диагностика: /collages.html?debug показывает, какой путь сработал */
+  /* диагностика: /collages.html?debug показывает, что включено */
   if (/[?&]debug/.test(location.search)) {
     const chip = document.createElement("p");
     chip.style.cssText =
@@ -28,14 +31,14 @@
       "font:12px/1.4 ui-monospace,monospace;color:#ffd9d2;background:rgba(10,8,8,.92);" +
       "border:1px solid rgba(255,120,96,.45);border-radius:6px;pointer-events:none";
     chip.textContent =
-      "morph: " + (canMorph ? "view transitions" : "нет API") +
-      " · reduce: " + (reduced ? "да" : "нет");
+      "полёт: вручную, " + FLY + " мс · reduce: " + (reduced ? "да" : "нет");
     document.body.append(chip);
   }
 
   const pad = (n) => String(n).padStart(2, "0");
   let current = 0;
   let lastFocus = null;
+  let backdropFade = null;
 
   function render(index) {
     current = (index + pieces.length) % pieces.length;
@@ -75,14 +78,31 @@
     }
   }
 
-  /* полный кадр должен быть готов до полёта, иначе морфинг поймает пустоту */
+  /* полный кадр должен быть готов до полёта, иначе клон полетит пустым.
+     Заодно запоминаем его пропорции - по ним считаем, куда он прилетит,
+     не дожидаясь, пока браузер разложит картинку в лайтбоксе. */
   function preload(url) {
     return new Promise((resolve) => {
-      if (!url) return resolve();
+      if (!url) return resolve(null);
       const probe = new Image();
-      probe.onload = probe.onerror = () => resolve();
+      probe.onload = () => resolve({ w: probe.naturalWidth, h: probe.naturalHeight });
+      probe.onerror = () => resolve(null);
       probe.src = url;
     });
+  }
+
+  /* куда сядет постер: колонка сцены, ограничение 86vh, по центру */
+  function posterBox(stage, nat) {
+    const rect = stage.getBoundingClientRect();
+    const maxH = window.innerHeight * 0.86;
+    const ratio = nat && nat.w > 0 && nat.h > 0 ? nat.w / nat.h : 4 / 5;
+    let w = rect.width;
+    let h = w / ratio;
+    if (h > maxH) {
+      h = maxH;
+      w = h * ratio;
+    }
+    return { w: Math.round(w), h: Math.round(h) };
   }
 
   function onScreen(el) {
@@ -91,30 +111,64 @@
     return r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
   }
 
-  /* один и тот же view-transition-name не может быть у двух элементов сразу:
-     старый кадр получает имя до снимка, новый - внутри обновления, после - снимаем оба */
-  function withMorph(before, after, change) {
-    if (!canMorph) {
-      change();
+  function fadeBackdrop(to) {
+    if (!backdrop) return;
+    if (backdropFade) backdropFade.cancel();
+    backdropFade = backdrop.animate([{ opacity: to }, { opacity: 1 - to }], {
+      duration: FLY,
+      easing: "cubic-bezier(.5, .05, .25, 1)",
+      fill: "both",
+    });
+  }
+
+  /* клон встаёт на место назначения, а стартует с места картинки:
+     так кадр «летит» из стены в лайтбокс и обратно одним и тем же кодом */
+  function fly(from, to, src, onDone) {
+    if (!src || to.width < 8 || to.height < 8) {
+      onDone();
       return;
     }
-    if (before) before.style.viewTransitionName = MORPH;
-    const vt = document.startViewTransition(() => {
-      change();
-      if (after) after.style.viewTransitionName = MORPH;
-      if (before) before.style.viewTransitionName = "";
-    });
+    const ghost = document.createElement("img");
+    ghost.src = src;
+    ghost.alt = "";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.style.cssText =
+      "position:fixed;pointer-events:none;z-index:80;object-fit:contain;" +
+      "border-radius:10px;box-shadow:0 26px 70px rgba(0,0,0,.7);" +
+      "left:" + to.left + "px;top:" + to.top + "px;" +
+      "width:" + to.width + "px;height:" + to.height + "px;";
+    document.body.append(ghost);
+
+    const sx = from.width / to.width;
+    const sy = from.height / to.height;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+
+    let settled = false;
     const done = () => {
-      if (after) after.style.viewTransitionName = "";
-      if (before) before.style.viewTransitionName = "";
+      if (settled) return;
+      settled = true;
+      ghost.remove();
+      onDone();
     };
-    vt.finished.then(done, done);
+
+    const anim = ghost.animate(
+      [
+        { transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" },
+        { transform: "translate(0px,0px) scale(1,1)" },
+      ],
+      { duration: FLY, easing: "cubic-bezier(.5, .05, .25, 1)", fill: "both" }
+    );
+    anim.onfinish = done;
+    anim.oncancel = done;
+    // страховка: если кадры не рисуются, клон не должен остаться на экране
+    setTimeout(done, FLY + 260);
   }
 
   function focusables() {
-    return Array.from(
-      box.querySelectorAll("button, [href], video[controls]")
-    ).filter((el) => !el.hidden && el.offsetParent !== null);
+    return Array.from(box.querySelectorAll("button, [href], video[controls]")).filter(
+      (el) => !el.hidden && el.offsetParent !== null
+    );
   }
 
   function onKey(event) {
@@ -155,22 +209,65 @@
     if (closeBtn) closeBtn.focus();
   }
 
+  /* осевшие анимации панели и фона: иначе кадр летит в ещё не доехавшую рамку */
+  function settleChrome() {
+    box.querySelectorAll(".lightbox-panel, .lightbox-backdrop").forEach((el) => {
+      if (typeof el.getAnimations !== "function") return;
+      el.getAnimations().forEach((anim) => {
+        try {
+          anim.finish();
+        } catch (err) {
+          /* анимации без конца просто пропускаем */
+        }
+      });
+    });
+  }
+
   function open(index, trigger) {
     lastFocus = trigger || null;
     const target = pieces[(index + pieces.length) % pieces.length];
     const source = trigger ? trigger.querySelector("img") : null;
+    const from = source ? source.getBoundingClientRect() : null;
+    const src = target.dataset.full || (source && source.currentSrc) || "";
 
-    if (!canMorph || !source || target.dataset.video || !onScreen(source)) {
+    if (!from || target.dataset.video || !onScreen(source)) {
       show(index);
       return;
     }
-    preload(target.dataset.full).then(() => withMorph(source, img, () => show(index)));
+
+    /* летит тот кадр, что уже висит на стене: он загружен, поэтому полёт
+       начинается в тот же кадр; полноразмерный постер догружается под ним */
+    const nat = { w: source.naturalWidth, h: source.naturalHeight };
+    const ghostSrc = source.currentSrc || source.src;
+    const stage = box.querySelector(".lightbox-stage");
+
+    show(index);
+    settleChrome();
+    const size = posterBox(stage, nat);
+    img.style.width = size.w + "px";
+    img.style.height = size.h + "px";
+    img.style.visibility = "hidden";
+
+    requestAnimationFrame(() => {
+      const to = img.getBoundingClientRect();
+      fly(from, to, ghostSrc, () => {
+        img.style.visibility = "";
+        img.style.width = "";
+        img.style.height = "";
+      });
+    });
   }
 
   function close() {
     const back = lastFocus ? lastFocus.querySelector("img") : null;
+    const src = img.getAttribute("src");
 
-    const hide = () => {
+    const finish = () => {
+      if (backdropFade) {
+        backdropFade.cancel();
+        backdropFade = null;
+      }
+      img.style.visibility = "";
       box.hidden = true;
       document.documentElement.classList.remove("lightbox-open");
       document.removeEventListener("keydown", onKey);
@@ -179,27 +276,31 @@
       if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
     };
 
-    if (!canMorph || !back || img.hidden || !img.getAttribute("src") || !onScreen(back)) {
-      hide();
+    if (!back || img.hidden || !src || !onScreen(back)) {
+      finish();
       return;
     }
-    withMorph(img, back, hide);
+
+    const from = img.getBoundingClientRect();
+    const to = back.getBoundingClientRect();
+    img.style.visibility = "hidden";
+    fadeBackdrop(0);
+    fly(from, to, src, finish);
   }
 
-  /* листаем внутри лайтбокса: постер перетекает в следующего, а не прыгает */
+  /* листаем внутри лайтбокса: кадр сменяется мягко, без перелёта */
   function step(index) {
     const target = pieces[(index + pieces.length) % pieces.length];
-    if (!canMorph || target.dataset.video) {
+    if (target.dataset.video) {
       render(index);
       return;
     }
     preload(target.dataset.full).then(() => {
-      img.style.viewTransitionName = MORPH;
-      const vt = document.startViewTransition(() => render(index));
-      const done = () => {
-        img.style.viewTransitionName = "";
-      };
-      vt.finished.then(done, done);
+      render(index);
+      img.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: reduced ? 120 : 240,
+        easing: "ease-out",
+      });
     });
   }
 
