@@ -14,7 +14,7 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
 
 | Page | What it is |
 |---|---|
-| `index.html` | The foyer (the home page): live hero (medallion, stage light, name), who's behind the mask, the main project, neon backstage signs, the backstage wall of Telegram posters, other acts, tools and languages, the club flyer, the fortune deck |
+| `index.html` | The foyer (the home page): the ON AIR lamp over the stage, live hero (medallion, stage light, name), who's behind the mask, the main project, neon backstage signs, the backstage wall of Telegram posters, other acts, tools and languages, the club flyer, the fortune deck |
 | `ceaseless-bot.html` | **Ceaseless Bot** - the backstage of a modeling agency: contracts, reaction roles, early builds, reports and publishing, framed by Russian and English backstage signs |
 | `maria.html` | **Maria** - Cease's personal assistant, with her portrait above the demo: cards, greetings, proof approvals and publishing |
 | `rumi.html` | **Rumi** - the voice of F60 Collection on its Discord server: lines, canon, live talk, pings instead of commands, gestures, studio cards and the bill |
@@ -40,6 +40,8 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
 | `flyer.css` | The club flyer at the bottom of the home page: a smoked-acrylic neon lightbox, a metal bracket, a small smile stamp, the track lyric and the stuck chorus |
 | `collages.css` | The backstage wall: poster frames on metal clips, a slight tilt, numbered captions and the lightbox |
 | `collages.js` | The collages lightbox: full poster, caption, prev/next, Escape and the animated antrakt loop |
+| `on-air.css` | The ON AIR lamp hanging over the foyer: smoked acrylic, two metal wires, a crimson tube frame, a live dot and a short ignition strike |
+| `on-air.js` | Lights the ON AIR lamp once the opening curtain is gone; stays dark until then, lights instantly without the strike when motion is reduced |
 | `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket, footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract - and `window.siteMotion()`, the on-demand loader for Motion |
 | `assets/vendor/motion.min.js` | Motion (motiondivision/motion, v14.14.0, MIT): `animate`, `scroll`, `inView`, `stagger`, `spring`, `motionValue`. Never loaded on page open; only fetched when a page calls `window.siteMotion()` |
 | `assets/` | Banner, key art, tier icons, Driven By Desire art, Telegram posters |

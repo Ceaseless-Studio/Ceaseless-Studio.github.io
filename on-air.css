@@ -1,0 +1,207 @@
+/* Вывеска ON AIR: маленькая лампа на двух подвесах, висит между меню и сценой.
+   Разметка - в index.html, зажигание - в on-air.js (ждёт, пока уйдёт занавес).
+   Отдельный файл, потому что style.css в смешанной кодировке. */
+
+.on-air-rig {
+  display: flex;
+  justify-content: center;
+  padding-top: 26px; /* длина подвесов */
+  pointer-events: none; /* вывеска не интерактивная */
+}
+
+.on-air {
+  --neon: 255, 74, 52;
+  --neon-soft: 255, 133, 111;
+  position: relative;
+  width: 208px;
+  padding: 15px 18px 12px;
+  border: 1px solid rgba(255, 108, 86, .18);
+  border-radius: 4px;
+  text-align: center;
+  background:
+    linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, .04) 46%, rgba(255, 255, 255, .01) 52%, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .014) 0 1px, transparent 1px 4px),
+    radial-gradient(90% 70% at 50% 0%, rgba(var(--neon), .1), transparent 62%),
+    linear-gradient(160deg, #1c1416 0%, #0c090a 58%, #150e10 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .025),
+    inset 0 0 28px rgba(90, 12, 8, .28),
+    0 16px 30px rgba(0, 0, 0, .52),
+    0 0 30px rgba(var(--neon), .14);
+}
+
+/* мягкое дыхание свечения вокруг панели, включается после зажигания */
+.on-air::before {
+  content: "";
+  position: absolute;
+  inset: -14px -22px;
+  z-index: -1;
+  border-radius: 12px;
+  background: radial-gradient(58% 60% at 50% 50%, rgba(var(--neon), .3), transparent 72%);
+  opacity: 0;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+
+.on-air.is-lit::before,
+.on-air:not(.is-cold)::before { opacity: .5; }
+
+.on-air.is-steady::before { animation: on-air-breathe 7.5s ease-in-out infinite; }
+
+/* подвесы: две жилы от панели вверх, к нижней кромке меню */
+.on-air-wire {
+  position: absolute;
+  top: -26px;
+  width: 2px;
+  height: 27px;
+  background: linear-gradient(#6a5c5f, #3a2f31 55%, #1a1415);
+  box-shadow: 0 0 2px rgba(0, 0, 0, .6);
+}
+
+.on-air-wire--l { left: 21%; }
+.on-air-wire--r { right: 21%; }
+
+/* трубка-рамка */
+.on-air-tube {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(var(--neon), .42);
+  border-radius: 2px;
+  box-shadow:
+    0 0 9px rgba(var(--neon), .2),
+    inset 0 0 10px rgba(var(--neon), .1);
+  pointer-events: none;
+}
+
+/* сама надпись */
+.on-air-word {
+  position: relative;
+  margin: 0;
+  font-family: 'Pirata One', Georgia, serif;
+  font-size: 1.68rem;
+  line-height: 1.05;
+  letter-spacing: .2em;
+  text-indent: .2em;
+  color: #ffd9d0;
+  text-shadow:
+    0 0 3px rgba(var(--neon-soft), .9),
+    0 0 10px rgba(var(--neon), .7),
+    0 0 24px rgba(var(--neon), .38),
+    0 0 46px rgba(var(--neon), .16);
+}
+
+.on-air-sub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  margin: 6px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: .6rem;
+  letter-spacing: .24em;
+  text-indent: .24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(255, 190, 180, .5);
+}
+
+/* живая точка: лампа горит, студия на связи */
+.on-air-dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(var(--neon));
+  box-shadow:
+    0 0 5px rgba(var(--neon), .9),
+    0 0 12px rgba(var(--neon), .5);
+}
+
+/* погасшее состояние: JS ставит его до зажигания, без JS вывеска сразу горит */
+.on-air.is-cold:not(.is-lit) .on-air-word {
+  color: #6b3a34;
+  text-shadow: none;
+}
+
+.on-air.is-cold:not(.is-lit) .on-air-sub { color: rgba(255, 190, 180, .3); }
+
+.on-air.is-cold:not(.is-lit) .on-air-dot {
+  background: #4a2a26;
+  box-shadow: none;
+}
+
+.on-air.is-cold:not(.is-lit) .on-air-tube {
+  border-color: rgba(var(--neon), .14);
+  box-shadow: none;
+}
+
+.on-air.is-cold:not(.is-lit) { box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .02),
+    inset 0 0 24px rgba(90, 12, 8, .2),
+    0 16px 30px rgba(0, 0, 0, .5); }
+
+/* зажигание: короткий стрёк, потом ровный свет */
+.on-air.is-lit .on-air-word {
+  animation: on-air-strike .95s steps(1, end) both;
+}
+
+.on-air.is-lit .on-air-tube {
+  animation: on-air-tube-strike 1.05s steps(1, end) both;
+}
+
+@keyframes on-air-strike {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  9% { opacity: .25; }
+  14% { opacity: 1; }
+  18% { opacity: .4; }
+  24% { opacity: 1; }
+  31% { opacity: .62; }
+  36% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes on-air-tube-strike {
+  0% { opacity: .2; }
+  8% { opacity: 1; }
+  13% { opacity: .3; }
+  19% { opacity: 1; }
+  26% { opacity: .55; }
+  31% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes on-air-breathe {
+  0%, 100% { opacity: .5; }
+  46% { opacity: .34; }
+  52% { opacity: .56; }
+  68% { opacity: .42; }
+}
+
+/* ночью лампа светит жарче, как и остальные вывески */
+html.night .on-air-word { color: #ffe7e0; }
+html.night .on-air { border-color: rgba(255, 120, 96, .26); }
+html.night .on-air-sub { color: rgba(255, 205, 196, .62); }
+
+@media (max-width: 620px) {
+  .on-air-rig { padding-top: 18px; }
+
+  .on-air {
+    width: 168px;
+    padding: 12px 14px 10px;
+  }
+
+  .on-air-wire { top: -18px; height: 19px; }
+
+  .on-air-word { font-size: 1.38rem; }
+  .on-air-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .on-air.is-lit .on-air-word,
+  .on-air.is-lit .on-air-tube,
+  .on-air.is-steady::before { animation: none !important; }
+
+  .on-air.is-steady::before { opacity: .5; }
+}

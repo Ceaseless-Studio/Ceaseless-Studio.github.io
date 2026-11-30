@@ -28,6 +28,7 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
     <link rel="stylesheet" href="fortune.css">
 <link rel="stylesheet" href="collages.css">
 <link rel="stylesheet" href="f60.css">
+<link rel="stylesheet" href="on-air.css">
 </head>
 <body class="home">
 <nav>
@@ -42,6 +43,16 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
   </div>
   <div class="progress" aria-hidden="true"></div>
 </nav>
+
+<div class="on-air-rig">
+  <div class="on-air" role="note">
+    <span class="on-air-wire on-air-wire--l" aria-hidden="true"></span>
+    <span class="on-air-wire on-air-wire--r" aria-hidden="true"></span>
+    <span class="on-air-tube" aria-hidden="true"></span>
+    <p class="on-air-word">ON AIR</p>
+    <p class="on-air-sub"><span class="on-air-dot" aria-hidden="true"></span>ceaseless studio</p>
+  </div>
+</div>
 
 <main class="wrap">
   <header class="hero">
@@ -331,6 +342,7 @@ try { if (sessionStorage.getItem("cs-curtain") === "1") document.documentElement
 <div class="curtain" aria-hidden="true"><i></i><i></i></div>
 
 <script src="site.js" defer></script>
+<script src="on-air.js" defer></script>
 </body>
 </html>
 
