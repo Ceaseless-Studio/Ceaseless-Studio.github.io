@@ -1,0 +1,119 @@
+/* нить актов по левому краю главной: точки по секциям и заполнение по скроллу */
+.act-rail {
+  display: none;
+}
+
+@media (min-width: 1320px) {
+  .act-rail {
+    position: fixed;
+    left: 32px;
+    top: 50%;
+    z-index: 4;
+    display: block;
+    width: 150px;
+    height: 44vh;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
+
+.act-rail-track {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, .09);
+}
+
+.act-rail-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 0;
+  background: linear-gradient(180deg, rgba(255, 120, 96, .85), rgba(255, 120, 96, .22));
+}
+
+.act-rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-rail-item {
+  position: absolute;
+  left: 0;
+  top: var(--at, 0%);
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  transform: translateY(-50%);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .52rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: rgba(228, 214, 208, .34);
+  transition: color .3s ease;
+}
+
+.act-rail-item::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-left: 0;
+  border: 1px solid rgba(228, 214, 208, .3);
+  border-radius: 50%;
+  transform: translateX(-4px);
+  transition: border-color .3s ease, background .3s ease, box-shadow .3s ease;
+}
+
+.act-rail-item b {
+  font-weight: 400;
+  letter-spacing: 0;
+  color: rgba(228, 214, 208, .5);
+  transition: color .3s ease;
+}
+
+.act-rail-item span {
+  display: none;
+  letter-spacing: .24em;
+}
+
+.act-rail-item.is-active {
+  color: rgba(240, 228, 224, .78);
+}
+
+.act-rail-item.is-active b {
+  color: rgba(255, 150, 124, .9);
+}
+
+.act-rail-item.is-active span {
+  display: inline;
+}
+
+.act-rail-item.is-active::before {
+  border-color: rgba(255, 120, 96, .9);
+  background: rgba(255, 120, 96, .9);
+  box-shadow: 0 0 10px rgba(255, 90, 60, .55);
+}
+
+html.night .act-rail-track {
+  background: rgba(255, 210, 200, .08);
+}
+
+html.night .act-rail-item {
+  color: rgba(240, 224, 218, .22);
+}
+
+html.night .act-rail-item.is-active {
+  color: rgba(255, 232, 226, .8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-rail-item,
+  .act-rail-item::before {
+    transition: none;
+  }
+}
