@@ -19,9 +19,9 @@
   const elCaption = document.getElementById("lb-caption");
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* ?fly=2500 - замедлить полёт, чтобы разглядеть; по умолчанию 560 мс */
+  /* ?fly=2500 - замедлить полёт, чтобы разглядеть; по умолчанию 820 мс */
   const flyParam = Number((location.search.match(/[?&]fly=(\d+)/) || [])[1]);
-  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 300 : 560)));
+  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 320 : 820)));
 
   /* диагностика: /collages.html?debug показывает, что включено */
   if (/[?&]debug/.test(location.search)) {
@@ -116,7 +116,7 @@
     if (backdropFade) backdropFade.cancel();
     backdropFade = backdrop.animate([{ opacity: to }, { opacity: 1 - to }], {
       duration: FLY,
-      easing: "cubic-bezier(.5, .05, .25, 1)",
+      easing: "cubic-bezier(.65, 0, .35, 1)",
       fill: "both",
     });
   }
@@ -157,7 +157,7 @@
         { transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")" },
         { transform: "translate(0px,0px) scale(1,1)" },
       ],
-      { duration: FLY, easing: "cubic-bezier(.5, .05, .25, 1)", fill: "both" }
+      { duration: FLY, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "both" }
     );
     anim.onfinish = done;
     anim.oncancel = done;
