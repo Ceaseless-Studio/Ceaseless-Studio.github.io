@@ -39,7 +39,7 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
 | `fortune.css` | The fortune card: a face-down deck with a thin neon edge that flips on click and answers in English and Russian |
 | `flyer.css` | The club flyer at the bottom of the home page: a smoked-acrylic neon lightbox, a metal bracket, a small smile stamp, the track lyric and the stuck chorus |
 | `collages.css` | The backstage wall: poster frames on metal clips, a slight tilt, numbered captions and the lightbox |
-| `collages.js` | The collages lightbox: the poster flies out of the wall into the lightbox (a cloned tile on `transform`), full poster, caption, prev/next, Escape and the animated antrakt loop |
+| `collages.js` | The collages lightbox: the poster flies out of the wall into the lightbox (a cloned tile on `transform`), the caption waits and fades in as it lands, full poster, caption, prev/next, Escape and the animated antrakt loop |
 | `on-air.css` | The ON AIR lamp hanging over the foyer: smoked acrylic, two metal wires, a crimson tube frame, a live dot and a short ignition strike |
 | `on-air.js` | Lights the ON AIR lamp once the opening curtain is gone; stays dark until then, lights instantly without the strike when motion is reduced |
 | `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket, footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract - and `window.siteMotion()`, the on-demand loader for Motion |

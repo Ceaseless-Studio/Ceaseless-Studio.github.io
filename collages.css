@@ -327,6 +327,13 @@ html.night .piece-frame img {
   max-height: 86vh;
   overflow-y: auto;
   padding-right: 4px;
+  transition: opacity .24s ease, transform .24s ease;
+}
+
+/* пока постер летит, подпись не стоит одна посреди пустой сцены */
+.lightbox.is-flying .lightbox-copy {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 .lightbox-no {

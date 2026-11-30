@@ -19,9 +19,9 @@
   const elCaption = document.getElementById("lb-caption");
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* ?fly=2500 - замедлить полёт, чтобы разглядеть; по умолчанию 820 мс */
+  /* ?fly=2500 - замедлить полёт, чтобы разглядеть; по умолчанию 600 мс */
   const flyParam = Number((location.search.match(/[?&]fly=(\d+)/) || [])[1]);
-  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 320 : 820)));
+  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 300 : 600)));
 
   /* диагностика: /collages.html?debug показывает, что включено */
   if (/[?&]debug/.test(location.search)) {
@@ -39,6 +39,12 @@
   let current = 0;
   let lastFocus = null;
   let backdropFade = null;
+  let copyAnim = null;
+  const debug = /[?&]debug/.test(location.search);
+  const trace = debug ? (window.__lbTrace = []) : null;
+  const mark = (name) => {
+    if (trace) trace.push(Math.round(performance.now()) + " " + name);
+  };
 
   function render(index) {
     current = (index + pieces.length) % pieces.length;
@@ -125,9 +131,11 @@
      так кадр «летит» из стены в лайтбокс и обратно одним и тем же кодом */
   function fly(from, to, src, onDone) {
     if (!src || to.width < 8 || to.height < 8) {
+      mark("skip flight " + Math.round(to.width) + "x" + Math.round(to.height));
       onDone();
       return;
     }
+    mark("fly " + Math.round(from.width) + "x" + Math.round(from.height) + " -> " + Math.round(to.width) + "x" + Math.round(to.height));
     const ghost = document.createElement("img");
     ghost.src = src;
     ghost.alt = "";
@@ -145,9 +153,11 @@
     const dy = from.top + from.height / 2 - (to.top + to.height / 2);
 
     let settled = false;
+    let unhook = () => {};
     const done = () => {
       if (settled) return;
       settled = true;
+      unhook();
       ghost.remove();
       onDone();
     };
@@ -159,8 +169,14 @@
       ],
       { duration: FLY, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "both" }
     );
-    anim.onfinish = done;
+    anim.onfinish = () => { mark("fly-finish"); done(); };
     anim.oncancel = done;
+    /* если вкладку свернули и кадры не рисуются, клон не должен остаться */
+    const onHide = () => {
+      if (document.hidden) done();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    unhook = () => document.removeEventListener("visibilitychange", onHide);
     // страховка: если кадры не рисуются, клон не должен остаться на экране
     setTimeout(done, FLY + 260);
   }
@@ -231,9 +247,11 @@
     const src = target.dataset.full || (source && source.currentSrc) || "";
 
     if (!from || target.dataset.video || !onScreen(source)) {
+      mark("instant: video or offscreen");
       show(index);
       return;
     }
+    mark("open " + index);
 
     /* летит тот кадр, что уже висит на стене: он загружен, поэтому полёт
        начинается в тот же кадр; полноразмерный постер догружается под ним */
@@ -244,18 +262,48 @@
     show(index);
     settleChrome();
     const size = posterBox(stage, nat);
+    /* размер задаём руками, поэтому место назначения известно сразу:
+       ждать кадр не нужно, полёт стартует в момент клика */
     img.style.width = size.w + "px";
     img.style.height = size.h + "px";
+    const to = img.getBoundingClientRect();
     img.style.visibility = "hidden";
+    fadeCopy(0, FLY);
 
-    requestAnimationFrame(() => {
-      const to = img.getBoundingClientRect();
-      fly(from, to, ghostSrc, () => {
-        img.style.visibility = "";
-        img.style.width = "";
-        img.style.height = "";
-      });
+    fly(from, to, ghostSrc, () => {
+      /* подпись возвращаем к обычному состоянию: если анимация не доиграла
+         (вкладка была свёрнута), она не должна оставить её прозрачной */
+      if (copyAnim) {
+        copyAnim.cancel();
+        copyAnim = null;
+      }
+      img.style.visibility = "";
+      img.style.width = "";
+      img.style.height = "";
     });
+  }
+
+  /* подпись справа догоняет постер: держится скрытой и проявляется к посадке */
+  function fadeCopy(from, duration) {
+    const copy = box.querySelector(".lightbox-copy");
+    if (!copy) return;
+    if (copyAnim) copyAnim.cancel();
+    if (from === 1) {
+      copyAnim = copy.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: Math.min(220, duration),
+        easing: "ease-out",
+        fill: "both",
+      });
+      return;
+    }
+    copyAnim = copy.animate(
+      [
+        { opacity: 0, transform: "translateY(10px)", offset: 0 },
+        { opacity: 0, transform: "translateY(10px)", offset: .62 },
+        { opacity: 1, transform: "none", offset: 1 },
+      ],
+      { duration, easing: "ease-out", fill: "both" }
+    );
   }
 
   function close() {
@@ -263,6 +311,10 @@
     const src = img.getAttribute("src");
 
     const finish = () => {
+      if (copyAnim) {
+        copyAnim.cancel();
+        copyAnim = null;
+      }
       if (backdropFade) {
         backdropFade.cancel();
         backdropFade = null;
@@ -284,6 +336,7 @@
     const from = img.getBoundingClientRect();
     const to = back.getBoundingClientRect();
     img.style.visibility = "hidden";
+    fadeCopy(1, FLY);
     fadeBackdrop(0);
     fly(from, to, src, finish);
   }
