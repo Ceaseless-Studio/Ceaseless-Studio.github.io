@@ -1,6 +1,6 @@
 /* Стена коллажей: лайтбокс с полным постером, подписью и стрелками.
    Без библиотек. Постер перелетает из стены в лайтбокс через View Transitions,
-   где их нет - открывается как раньше. Анимации уважают prefers-reduced-motion.
+   где их нет - открывается как раньше. Перелёт постера работает и при выключенных эффектах анимации, но короче; прочие анимации уважают prefers-reduced-motion.
    Разметка - collages.html, стили - collages.css. */
 (() => {
   "use strict";
@@ -17,7 +17,7 @@
   const elCaption = document.getElementById("lb-caption");
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canMorph = !reduced && typeof document.startViewTransition === "function";
+  const canMorph = typeof document.startViewTransition === "function";
   const MORPH = "lb-poster";
 
   const pad = (n) => String(n).padStart(2, "0");
