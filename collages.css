@@ -562,3 +562,26 @@ html.night .teaser-piece { filter: brightness(.92) saturate(.98); }
     width: calc(50% - 6px);
   }
 }
+/* постер перелетает со стены в лайтбокс: один и тот же кадр меняет место и размер */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-group(lb-poster) {
+    animation-duration: .5s;
+    animation-timing-function: cubic-bezier(.22, .72, .18, 1);
+  }
+
+  ::view-transition-image-pair(lb-poster) {
+    border-radius: 10px;
+    overflow: clip;
+  }
+
+  ::view-transition-old(lb-poster),
+  ::view-transition-new(lb-poster) {
+    animation-duration: .5s;
+  }
+}

@@ -1,5 +1,6 @@
 /* Стена коллажей: лайтбокс с полным постером, подписью и стрелками.
-   Без библиотек. Анимации уважают prefers-reduced-motion.
+   Без библиотек. Постер перелетает из стены в лайтбокс через View Transitions,
+   где их нет - открывается как раньше. Анимации уважают prefers-reduced-motion.
    Разметка - collages.html, стили - collages.css. */
 (() => {
   "use strict";
@@ -16,6 +17,8 @@
   const elCaption = document.getElementById("lb-caption");
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canMorph = !reduced && typeof document.startViewTransition === "function";
+  const MORPH = "lb-poster";
 
   const pad = (n) => String(n).padStart(2, "0");
   let current = 0;
@@ -59,6 +62,42 @@
     }
   }
 
+  /* полный кадр должен быть готов до полёта, иначе морфинг поймает пустоту */
+  function preload(url) {
+    return new Promise((resolve) => {
+      if (!url) return resolve();
+      const probe = new Image();
+      probe.onload = probe.onerror = () => resolve();
+      probe.src = url;
+    });
+  }
+
+  function onScreen(el) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
+  }
+
+  /* один и тот же view-transition-name не может быть у двух элементов сразу:
+     старый кадр получает имя до снимка, новый - внутри обновления, после - снимаем оба */
+  function withMorph(before, after, change) {
+    if (!canMorph) {
+      change();
+      return;
+    }
+    if (before) before.style.viewTransitionName = MORPH;
+    const vt = document.startViewTransition(() => {
+      change();
+      if (after) after.style.viewTransitionName = MORPH;
+      if (before) before.style.viewTransitionName = "";
+    });
+    const done = () => {
+      if (after) after.style.viewTransitionName = "";
+      if (before) before.style.viewTransitionName = "";
+    };
+    vt.finished.then(done, done);
+  }
+
   function focusables() {
     return Array.from(
       box.querySelectorAll("button, [href], video[controls]")
@@ -73,12 +112,12 @@
     }
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      render(current - 1);
+      step(current - 1);
       return;
     }
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      render(current + 1);
+      step(current + 1);
       return;
     }
     if (event.key !== "Tab") return;
@@ -95,8 +134,7 @@
     }
   }
 
-  function open(index, trigger) {
-    lastFocus = trigger || null;
+  function show(index) {
     render(index);
     box.hidden = false;
     document.documentElement.classList.add("lightbox-open");
@@ -104,13 +142,52 @@
     if (closeBtn) closeBtn.focus();
   }
 
+  function open(index, trigger) {
+    lastFocus = trigger || null;
+    const target = pieces[(index + pieces.length) % pieces.length];
+    const source = trigger ? trigger.querySelector("img") : null;
+
+    if (!canMorph || !source || target.dataset.video || !onScreen(source)) {
+      show(index);
+      return;
+    }
+    preload(target.dataset.full).then(() => withMorph(source, img, () => show(index)));
+  }
+
   function close() {
-    box.hidden = true;
-    document.documentElement.classList.remove("lightbox-open");
-    document.removeEventListener("keydown", onKey);
-    video.pause();
-    img.removeAttribute("src");
-    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    const back = lastFocus ? lastFocus.querySelector("img") : null;
+
+    const hide = () => {
+      box.hidden = true;
+      document.documentElement.classList.remove("lightbox-open");
+      document.removeEventListener("keydown", onKey);
+      video.pause();
+      img.removeAttribute("src");
+      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    };
+
+    if (!canMorph || !back || img.hidden || !img.getAttribute("src") || !onScreen(back)) {
+      hide();
+      return;
+    }
+    withMorph(img, back, hide);
+  }
+
+  /* листаем внутри лайтбокса: постер перетекает в следующего, а не прыгает */
+  function step(index) {
+    const target = pieces[(index + pieces.length) % pieces.length];
+    if (!canMorph || target.dataset.video) {
+      render(index);
+      return;
+    }
+    preload(target.dataset.full).then(() => {
+      img.style.viewTransitionName = MORPH;
+      const vt = document.startViewTransition(() => render(index));
+      const done = () => {
+        img.style.viewTransitionName = "";
+      };
+      vt.finished.then(done, done);
+    });
   }
 
   pieces.forEach((btn, index) => {
@@ -123,6 +200,6 @@
 
   const prev = box.querySelector("[data-prev]");
   const next = box.querySelector("[data-next]");
-  if (prev) prev.addEventListener("click", () => render(current - 1));
-  if (next) next.addEventListener("click", () => render(current + 1));
+  if (prev) prev.addEventListener("click", () => step(current - 1));
+  if (next) next.addEventListener("click", () => step(current + 1));
 })();
