@@ -1,20 +1,76 @@
 /* нить актов: на главной акты размечены руками, на остальных страницах
    она собирается сама из секций, у которых есть заголовок */
 (() => {
+  const ROMAN = ["I", "II", "III", "IV"];
+
+  /* разложить выбранные секции по высоте страницы и не дать точкам слипнуться */
+  function placeMarks(marks, limit, viewH, gap) {
+    const raw = marks.map(({ el }) => {
+      const top = el.getBoundingClientRect().top + window.scrollY - viewH * 0.34;
+      return Math.min(100, Math.max(2, (top / limit) * 100));
+    });
+
+    const sorted = raw.slice().sort((a, b) => a - b);
+    let last = -Infinity;
+    const pushed = sorted.map((value) => {
+      last = Math.max(value, last + gap);
+      return last;
+    });
+
+    /* если точки вылезли за низ, сжимаем всю шкалу, сохраняя порядок */
+    const scale = pushed[pushed.length - 1] > 96 ? 96 / pushed[pushed.length - 1] : 1;
+
+    /* возвращаем значения в исходном порядке актов */
+    const order = raw
+      .map((value, index) => ({ value, index }))
+      .sort((a, b) => a.value - b.value);
+    const result = new Array(raw.length);
+    order.forEach((entry, i) => {
+      result[entry.index] = pushed[i] * scale;
+    });
+    return result;
+  }
+
   function buildRail() {
     if (document.querySelector(".act-rail")) return;
 
-    const sections = Array.from(document.querySelectorAll("main section")).filter(
-      (el) => el.querySelector("h2")
-    );
+    const sections = Array.from(document.querySelectorAll("main section"))
+      .filter((el) => el.querySelector("h2"))
+      .map((el) => ({
+        el,
+        top: el.getBoundingClientRect().top + window.scrollY,
+      }))
+      .sort((a, b) => a.top - b.top);
+
     if (sections.length < 3) return;
 
-    /* берём четыре секции, разложенные по странице */
-    const total = sections.length;
-    const picks = total >= 4
-      ? [0, Math.round((total - 1) / 3), Math.round(((total - 1) * 2) / 3), total - 1]
-      : sections.map((_, i) => i);
-    const roman = ["I", "II", "III", "IV"];
+    /* четыре акта: начало, две трети и финал страницы, каждый - ближайшая секция */
+    const span = sections[sections.length - 1].top - sections[0].top;
+    const targets = sections.length >= 4
+      ? [0, 1 / 3, 2 / 3, 1].map((part) => sections[0].top + span * part)
+      : sections.map((entry) => entry.top);
+
+    const used = new Set();
+    const picks = [];
+    targets.forEach((target) => {
+      let best = -1;
+      let bestGap = Infinity;
+      sections.forEach((entry, index) => {
+        if (used.has(index)) return;
+        const distance = Math.abs(entry.top - target);
+        if (distance < bestGap) {
+          bestGap = distance;
+          best = index;
+        }
+      });
+      if (best >= 0) {
+        used.add(best);
+        picks.push(sections[best]);
+      }
+    });
+
+    if (picks.length < 3) return;
+    picks.sort((a, b) => a.top - b.top);
 
     const rail = document.createElement("aside");
     rail.className = "act-rail";
@@ -29,28 +85,29 @@
     const list = document.createElement("ol");
     list.className = "act-rail-list";
 
-    const seen = new Set();
-    picks.forEach((sectionIndex, i) => {
-      if (seen.has(sectionIndex)) return;
-      seen.add(sectionIndex);
-      const el = sections[sectionIndex];
-      if (!el.id) el.id = "act-" + (i + 1);
+    picks.forEach((entry, index) => {
+      if (!entry.el.id) entry.el.id = "act-" + (index + 1);
 
       const item = document.createElement("li");
-      item.className = "act-rail-item" + (i === 0 ? " is-active" : "");
-      item.dataset.act = el.id;
+      item.className = "act-rail-item" + (index === 0 ? " is-active" : "");
+      item.dataset.act = entry.el.id;
 
       const number = document.createElement("b");
-      number.textContent = roman[i] || String(i + 1);
+      number.textContent = ROMAN[index] || String(index + 1);
       const label = document.createElement("span");
       /* на страницах ботов заголовки двуязычные: берём английскую половину */
-      label.textContent = el.querySelector("h2").textContent.split("/")[0].replace(/\s+/g, " ").trim().toLowerCase();
+      label.textContent = entry.el
+        .querySelector("h2")
+        .textContent.split("/")[0]
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/[.,:;!?]+$/, "")
+        .toLowerCase();
 
       item.append(number, label);
       list.append(item);
     });
 
-    if (list.children.length < 3) return;
     rail.append(track, list);
     document.body.append(rail);
   }
@@ -69,30 +126,61 @@
   if (!fill || marks.length < 2) return;
 
   const limit = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  let stops = [];
 
   /* точка акта стоит там, где секция подходит к верхней трети экрана */
   function layout() {
-    const span = limit();
-    marks.forEach(({ item, el }) => {
-      const top = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.34;
-      const at = Math.min(100, Math.max(2, (top / span) * 100));
-      item.style.setProperty("--at", at.toFixed(2) + "%");
+    const at = placeMarks(marks, limit(), window.innerHeight, 9);
+    const bottom = limit();
+    stops = marks.map(({ item, el }, index) => ({
+      item,
+      el,
+      at: at[index],
+      /* последний акт может не дотянуться до верхней трети: тогда он ждёт низа */
+      start: Math.min(bottom, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.34),
+    }));
+    stops.forEach(({ item, at: position }) => {
+      item.style.setProperty("--at", position.toFixed(2) + "%");
     });
+  }
+
+  /* нить идёт по тем же точкам, поэтому всегда доходит до зажжённого акта */
+  function fillHeight(y) {
+    const first = stops[0];
+    if (y <= first.start) {
+      return first.start > 0 ? (first.at * y) / first.start : 0;
+    }
+    for (let i = stops.length - 1; i >= 0; i -= 1) {
+      if (y >= stops[i].start) {
+        const from = stops[i];
+        const to = stops[i + 1];
+        if (!to) {
+          const tail = Math.max(1, limit() - from.start);
+          const frac = Math.min(1, (y - from.start) / tail);
+          return from.at + (100 - from.at) * frac;
+        }
+        const span = Math.max(1, to.start - from.start);
+        const frac = Math.min(1, Math.max(0, (y - from.start) / span));
+        return from.at + (to.at - from.at) * frac;
+      }
+    }
+    return 0;
   }
 
   let queued = false;
 
   function paint() {
     queued = false;
-    const span = limit();
-    const progress = Math.min(1, Math.max(0, window.scrollY / span));
-    fill.style.height = (progress * 100).toFixed(2) + "%";
+    const y = window.scrollY;
+    fill.style.height = Math.min(100, Math.max(0, fillHeight(y))).toFixed(2) + "%";
 
     const mark = window.innerHeight * 0.38;
     let current = marks[0].item;
     marks.forEach(({ item, el }) => {
       if (el.getBoundingClientRect().top <= mark) current = item;
     });
+    /* у самого низа последний акт должен гореть, даже если до его трети не дотянуть */
+    if (y >= limit() - 2) current = marks[marks.length - 1].item;
     items.forEach((item) => item.classList.toggle("is-active", item === current));
   }
 

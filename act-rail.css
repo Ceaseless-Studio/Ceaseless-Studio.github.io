@@ -54,6 +54,7 @@
   letter-spacing: .26em;
   text-transform: uppercase;
   color: rgba(238, 226, 220, .52);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .85);
   transition: color .3s ease;
 }
 
