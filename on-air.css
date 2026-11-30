@@ -50,16 +50,16 @@
 .on-air.is-steady::before { animation: on-air-breathe 7.5s ease-in-out infinite; }
 
 /* после зажигания лампа покачивается на подвесах: толкнули воздухом и она пошла */
-.on-air.is-steady { animation: on-air-sway 9s cubic-bezier(.45, .05, .55, .95) .7s infinite; }
+.on-air.is-steady { animation: on-air-sway 6.5s cubic-bezier(.42, .02, .58, .98) .25s infinite; }
 
 @keyframes on-air-sway {
   0% { transform: rotate(0deg); }
-  13% { transform: rotate(1.5deg); }
-  29% { transform: rotate(-1.9deg); }
-  45% { transform: rotate(1deg); }
-  59% { transform: rotate(-.62deg); }
-  73% { transform: rotate(.3deg); }
-  85% { transform: rotate(-.14deg); }
+  9% { transform: rotate(2.6deg); }
+  27% { transform: rotate(-2.9deg); }
+  44% { transform: rotate(1.6deg); }
+  59% { transform: rotate(-.95deg); }
+  73% { transform: rotate(.48deg); }
+  86% { transform: rotate(-.2deg); }
   100% { transform: rotate(0deg); }
 }
 
