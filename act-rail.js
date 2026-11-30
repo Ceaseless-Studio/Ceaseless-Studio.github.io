@@ -119,6 +119,43 @@
 
   const items = Array.from(rail.querySelectorAll(".act-rail-item"));
   const fill = rail.querySelector(".act-rail-fill");
+
+  /* каждый акт становится кнопкой: клик уводит к секции, работает и с клавиатуры */
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  rail.removeAttribute("aria-hidden");
+  rail.setAttribute("role", "navigation");
+  rail.setAttribute("aria-label", "Acts on this page");
+
+  items.forEach((item) => {
+    if (item.querySelector(".act-rail-jump")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "act-rail-jump";
+
+    const dot = document.createElement("i");
+    dot.className = "act-rail-dot";
+    dot.setAttribute("aria-hidden", "true");
+    button.append(dot);
+
+    while (item.firstChild) button.append(item.firstChild);
+    item.append(button);
+
+    const target = document.getElementById(item.dataset.act);
+    if (!target) return;
+    button.addEventListener("click", () => {
+      const top = target.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.22;
+      /* подсветку ставим сразу: плавный скролл может занять секунду */
+      items.forEach((other) => other.classList.toggle("is-active", other === item));
+      button.setAttribute("aria-current", "true");
+      snap(item);
+      lastActive = item;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: reduced ? "auto" : "smooth",
+      });
+    });
+  });
+
   const marks = items
     .map((item) => ({ item, el: document.getElementById(item.dataset.act) }))
     .filter((entry) => entry.el);
@@ -168,6 +205,29 @@
   }
 
   let queued = false;
+  let lastActive = null;
+
+  /* точка акта щёлкает пружиной, когда акт меняется: Motion приходит по требованию */
+  function snap(item) {
+    if (reduced) return;
+    const dot = item.querySelector(".act-rail-dot");
+    if (!dot || typeof window.siteMotion !== "function") return;
+    window
+      .siteMotion()
+      .then((Motion) => {
+        if (!Motion || typeof Motion.animate !== "function") return;
+        try {
+          Motion.animate(
+            dot,
+            { scale: [1, 1.55, 1] },
+            { type: "spring", stiffness: 520, damping: 16, restDelta: 0.001 }
+          );
+        } catch (error) {
+          /* без пружины точка просто меняет цвет */
+        }
+      })
+      .catch(() => {});
+  }
 
   function paint() {
     queued = false;
@@ -181,7 +241,16 @@
     });
     /* у самого низа последний акт должен гореть, даже если до его трети не дотянуть */
     if (y >= limit() - 2) current = marks[marks.length - 1].item;
-    items.forEach((item) => item.classList.toggle("is-active", item === current));
+    items.forEach((item) => {
+      const active = item === current;
+      item.classList.toggle("is-active", active);
+      item.querySelector(".act-rail-jump").setAttribute("aria-current", active ? "true" : "false");
+    });
+
+    if (current !== lastActive) {
+      if (lastActive) snap(current);
+      lastActive = current;
+    }
   }
 
   function onScroll() {

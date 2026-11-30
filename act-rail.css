@@ -45,21 +45,39 @@
   position: absolute;
   left: 0;
   top: var(--at, 0%);
+  transform: translateY(-50%);
+}
+
+.act-rail-jump {
   display: flex;
   align-items: center;
   gap: 9px;
-  transform: translateY(-50%);
+  margin: 0;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  background: none;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: .58rem;
   letter-spacing: .26em;
   text-transform: uppercase;
+  text-align: left;
   color: rgba(238, 226, 220, .52);
   text-shadow: 0 1px 6px rgba(0, 0, 0, .85);
+  cursor: pointer;
   transition: color .3s ease;
 }
 
-.act-rail-item::before {
-  content: "";
+.act-rail-jump:focus-visible {
+  outline: 1px dashed rgba(255, 138, 110, .8);
+  outline-offset: 3px;
+}
+
+.act-rail-jump:hover,
+.act-rail-item.is-active .act-rail-jump {
+  color: rgba(250, 240, 236, .95);
+}
+
+.act-rail-dot {
   flex: none;
   width: 11px;
   height: 11px;
@@ -70,14 +88,18 @@
   transition: border-color .3s ease, background .3s ease, box-shadow .3s ease;
 }
 
-.act-rail-item b {
+.act-rail-jump:hover .act-rail-dot {
+  border-color: rgba(255, 150, 124, .8);
+}
+
+.act-rail-jump b {
   font-weight: 400;
   letter-spacing: 0;
   color: rgba(240, 230, 224, .72);
   transition: color .3s ease;
 }
 
-.act-rail-item span {
+.act-rail-jump span {
   display: none;
   max-width: 118px;
   letter-spacing: .24em;
@@ -85,21 +107,17 @@
   overflow: hidden;
 }
 
-.act-rail-item.is-active {
-  color: rgba(250, 240, 236, .95);
-}
-
-.act-rail-item.is-active b {
+.act-rail-item.is-active .act-rail-jump b {
   color: rgba(255, 150, 124, .9);
 }
 
-.act-rail-item.is-active span {
+.act-rail-item.is-active .act-rail-jump span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.act-rail-item.is-active::before {
+.act-rail-item.is-active .act-rail-dot {
   border-color: rgba(255, 120, 96, .9);
   background: rgba(255, 120, 96, .9);
   box-shadow: 0 0 10px rgba(255, 90, 60, .55);
@@ -109,17 +127,23 @@ html.night .act-rail-track {
   background: rgba(255, 210, 200, .16);
 }
 
-html.night .act-rail-item {
+html.night .act-rail-jump {
   color: rgba(246, 232, 226, .45);
 }
 
-html.night .act-rail-item.is-active {
+html.night .act-rail-item.is-active .act-rail-jump {
   color: rgba(255, 240, 236, .95);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .act-rail-item,
-  .act-rail-item::before {
+  .act-rail-jump,
+  .act-rail-dot {
     transition: none;
+  }
+}
+/* на широком экране нить занимает левый край: висящая там же афиша мешала бы */
+@media (min-width: 1320px) {
+  body:has(.act-rail) .page-sign--left {
+    display: none;
   }
 }

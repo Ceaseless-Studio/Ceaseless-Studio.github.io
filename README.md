@@ -40,11 +40,11 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
 | `flyer.css` | The club flyer at the bottom of the home page: a smoked-acrylic neon lightbox, a metal bracket, a small smile stamp, the track lyric and the stuck chorus |
 | `collages.css` | The backstage wall: poster frames on metal clips, a slight tilt, numbered captions and the lightbox |
 | `collages.js` | The collages lightbox: the poster flies out of the wall into the lightbox (a cloned tile on `transform`), the caption waits and fades in as it lands, full poster, caption, prev/next, Escape and the animated antrakt loop |
-| `on-air.css` | The ON AIR lamp hanging over the foyer: smoked acrylic, two metal wires, a crimson tube frame, a live dot and a short ignition strike |
-| `on-air.js` | Lights the ON AIR lamp once the opening curtain is gone; stays dark until then, lights instantly without the strike when motion is reduced |
+| `on-air.css` | The ON AIR lamp hanging over the foyer, the bot page and Maria: smoked acrylic, two metal wires, a crimson tube frame, a live dot and a short ignition strike |
+| `on-air.js` | Lights the ON AIR lamp once the opening curtain is gone (instantly where there is no curtain); skips the strike when motion is reduced and keeps the slow sway |
 | `ticker.css` | The thin `TONIGHT · 18+ · NO SIGNAL` ribbon under the menu: one looping line, faded at both edges, paused on hover, on every page |
 | `act-rail.css` | The act thread along the left edge: dots per section, a crimson fill that follows the scroll and the label of the act you are in |
-| `act-rail.js` | Builds the act thread from the page's own sections (the foyer's four acts are hand-written) and lights the act you are reading; hidden below 1320px |
+| `act-rail.js` | Builds the act thread from the page's own sections (the foyer's four acts are hand-written), lights the act you are reading and snaps each dot with a Motion spring; every dot is a button that scrolls to its act; hidden below 1320px |
 | `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket, footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract - and `window.siteMotion()`, the on-demand loader for Motion |
 | `assets/vendor/motion.min.js` | Motion (motiondivision/motion, v14.14.0, MIT): `animate`, `scroll`, `inView`, `stagger`, `spring`, `motionValue`. Never loaded on page open; only fetched when a page calls `window.siteMotion()` |
 | `assets/` | Banner, key art, tier icons, Driven By Desire art, Telegram posters |
