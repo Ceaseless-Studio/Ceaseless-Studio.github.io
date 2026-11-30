@@ -20,6 +20,19 @@
   const canMorph = typeof document.startViewTransition === "function";
   const MORPH = "lb-poster";
 
+  /* диагностика: /collages.html?debug показывает, какой путь сработал */
+  if (/[?&]debug/.test(location.search)) {
+    const chip = document.createElement("p");
+    chip.style.cssText =
+      "position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 10px;" +
+      "font:12px/1.4 ui-monospace,monospace;color:#ffd9d2;background:rgba(10,8,8,.92);" +
+      "border:1px solid rgba(255,120,96,.45);border-radius:6px;pointer-events:none";
+    chip.textContent =
+      "morph: " + (canMorph ? "view transitions" : "нет API") +
+      " · reduce: " + (reduced ? "да" : "нет");
+    document.body.append(chip);
+  }
+
   const pad = (n) => String(n).padStart(2, "0");
   let current = 0;
   let lastFocus = null;
