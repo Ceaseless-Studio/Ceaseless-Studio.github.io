@@ -45,7 +45,7 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
 | `ticker.css` | The thin `TONIGHT · 18+ · NO SIGNAL` ribbon under the menu: one looping line, faded at both edges, paused on hover, on every page |
 | `act-rail.css` | The act thread along the left edge: dots per section, a crimson fill that follows the scroll and the label of the act you are in |
 | `act-rail.js` | Builds the act thread from the page's own sections (the foyer's four acts are hand-written), lights the act you are reading and snaps each dot with a Motion spring; every dot is a button that scrolls to its act; hidden below 1320px |
-| `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket, footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract - and `window.siteMotion()`, the on-demand loader for Motion |
+| `site.js` | Scene effects: reveal, read progress, medallion parallax and tilt, cursor light, card tilt, dust, opening curtain, EN/RU switch, playing-card cursor trail, neon sign ignition, night mode, first-visit ticket (a flick throws it off the screen), footer applause sign, the bilingual fortune card, the demo Maria chat, the blood-signature contract - and `window.siteMotion()`, the on-demand loader for Motion |
 | `assets/vendor/motion.min.js` | Motion (motiondivision/motion, v14.14.0, MIT): `animate`, `scroll`, `inView`, `stagger`, `spring`, `motionValue`. Never loaded on page open; only fetched when a page calls `window.siteMotion()` |
 | `assets/` | Banner, key art, tier icons, Driven By Desire art, Telegram posters |
 
@@ -95,6 +95,8 @@ window.siteMotion().then(({ animate, inView }) => {
 ```
 
 The script is injected once, the promise is cached, and under `prefers-reduced-motion: reduce` the call resolves to `null` without touching the network - so reduced-motion pages stay as still as they are today.
+
+The library is never in the first paint, but it is not purely decorative theory: it already drives three real things - the poster frames on the collages wall lift into place with a stagger, the ADMIT ONE ticket can be thrown off the screen with a flick, and every act dot on the thread gives a spring snap when its act takes over.
 
 The neon signs reshuffle on every load: fourteen texts come out of a pool of twenty-six and land in the side gutters, two beside the mask section and twelve scattered down the page. The scattered signs are laid out by their measured height, so two panels on the same side never overlap, and the layout is recalculated when images load, on resize and after every text swap. On wide screens (1560 px and up) one of the scattered signs swaps its text every few seconds, so the wall keeps buzzing; narrower screens keep only the two signs beside the mask.
 

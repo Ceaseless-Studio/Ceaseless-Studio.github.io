@@ -19,22 +19,44 @@
   const elCaption = document.getElementById("lb-caption");
   const closeBtn = box.querySelector(".lightbox-close");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* ?fly=2500 - замедлить полёт, чтобы разглядеть; по умолчанию 600 мс */
-  const flyParam = Number((location.search.match(/[?&]fly=(\d+)/) || [])[1]);
-  const FLY = Math.min(6000, Math.max(200, flyParam || (reduced ? 300 : 600)));
 
-  /* диагностика: /collages.html?debug показывает, что включено */
-  if (/[?&]debug/.test(location.search)) {
-    const chip = document.createElement("p");
-    chip.style.cssText =
-      "position:fixed;left:12px;bottom:12px;z-index:99;margin:0;padding:6px 10px;" +
-      "font:12px/1.4 ui-monospace,monospace;color:#ffd9d2;background:rgba(10,8,8,.92);" +
-      "border:1px solid rgba(255,120,96,.45);border-radius:6px;pointer-events:none";
-    chip.textContent =
-      "полёт: вручную, " + FLY + " мс · reduce: " + (reduced ? "да" : "нет");
-    document.body.append(chip);
-  }
+  /* постеры садятся на стену по очереди: анимацию ведёт Motion, CSS про неё не знает.
+     прозрачность намеренно не трогаем - на медленной сети стена успела бы повисеть пустой */
+  (() => {
+    if (reduced || typeof window.siteMotion !== "function") return;
+    const frames = Array.from(document.querySelectorAll(".wall-piece .piece-frame img"));
+    const copies = Array.from(document.querySelectorAll(".wall-piece .piece-copy"));
+    if (!frames.length) return;
 
+    window
+      .siteMotion()
+      .then((Motion) => {
+        if (!Motion || typeof Motion.animate !== "function") return;
+        try {
+          Motion.animate(
+            frames,
+            { y: [16, 0], scale: [0.97, 1] },
+            {
+              delay: Motion.stagger ? Motion.stagger(0.07, { start: 0.08 }) : 0,
+              duration: 0.85,
+              easing: [0.22, 0.7, 0.2, 1],
+            }
+          );
+          Motion.animate(
+            copies,
+            { y: [10, 0] },
+            {
+              delay: Motion.stagger ? Motion.stagger(0.07, { start: 0.22 }) : 0.2,
+              duration: 0.7,
+              easing: [0.22, 0.7, 0.2, 1],
+            }
+          );
+        } catch (error) {
+          /* без Motion постеры просто стоят на месте */
+        }
+      })
+      .catch(() => {});
+  })();
   const pad = (n) => String(n).padStart(2, "0");
   let current = 0;
   let lastFocus = null;

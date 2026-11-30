@@ -692,15 +692,70 @@
       '<span class="admit-sub">the show never stops</span>' +
       '<span class="admit-stub"><span class="admit-no">No. 013</span><span class="admit-code" aria-hidden="true"></span></span>';
     let going = false;
+    let dragged = 0;
+    let wasDragged = false;
+    let startX = 0;
+    let startY = 0;
+    let dragArmed = false;
     const putAway = () => {
       if (going) return;
       going = true;
       try { localStorage.setItem(ADMIT_KEY, "1"); } catch (e) { /* приватный режим */ }
+      ticket.style.transform = "";
       ticket.classList.add("is-going");
       ticket.classList.remove("is-in");
       setTimeout(() => ticket.remove(), 620);
     };
-    ticket.addEventListener("click", putAway);
+
+    /* билет можно стянуть с места: Motion подхватывает его на первом касании */
+    const armDrag = () => {
+      if (dragArmed || reduced || typeof window.siteMotion !== "function") return;
+      dragArmed = true;
+      window
+        .siteMotion()
+        .then((Motion) => {
+          if (!Motion || typeof Motion.drag !== "function") return;
+          try {
+            Motion.drag(ticket, {
+              elastic: 0.4,
+              momentum: false,
+              snapToOrigin: true,
+              onStart: (event) => {
+                dragged = 0;
+                if (event && typeof event.clientX === "number") {
+                  startX = event.clientX;
+                  startY = event.clientY;
+                }
+                ticket.classList.add("is-held");
+              },
+              onMove: (event, info) => {
+                if (info && info.offset) {
+                  dragged = Math.hypot(info.offset.x, info.offset.y);
+                } else if (event && typeof event.clientX === "number") {
+                  dragged = Math.hypot(event.clientX - startX, event.clientY - startY);
+                }
+                if (dragged > 12) wasDragged = true;
+              },
+              onEnd: () => {
+                ticket.classList.remove("is-held");
+                if (dragged > 90) putAway();
+                dragged = 0;
+                /* клик прилетает сразу за pointerup: гасим его, чтобы бросок не считался нажатием */
+                setTimeout(() => { wasDragged = false; }, 320);
+              },
+            });
+          } catch (e) {
+            /* без перетаскивания билет живёт как раньше */
+          }
+        })
+        .catch(() => {});
+    };
+    ticket.addEventListener("pointerdown", armDrag);
+
+    ticket.addEventListener("click", () => {
+      if (wasDragged) return;
+      putAway();
+    });
     ticket.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
         e.preventDefault();
@@ -708,7 +763,11 @@
       }
     });
     document.body.appendChild(ticket);
-    setTimeout(() => ticket.classList.add("is-in"), reduced ? 400 : 1400);
+    setTimeout(() => {
+      ticket.classList.add("is-in");
+      /* библиотеку подтягиваем сразу после выезда билета, чтобы первый же жест работал */
+      armDrag();
+    }, reduced ? 400 : 1400);
   })();
 
   /* 14. вывеска APPLAUSE в футере: клик запускает овацию */
