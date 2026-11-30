@@ -1,5 +1,62 @@
-/* нить актов: точки встают по своим секциям, а нить заполняется по скроллу */
+/* нить актов: на главной акты размечены руками, на остальных страницах
+   она собирается сама из секций, у которых есть заголовок */
 (() => {
+  function buildRail() {
+    if (document.querySelector(".act-rail")) return;
+
+    const sections = Array.from(document.querySelectorAll("main section")).filter(
+      (el) => el.querySelector("h2")
+    );
+    if (sections.length < 3) return;
+
+    /* берём четыре секции, разложенные по странице */
+    const total = sections.length;
+    const picks = total >= 4
+      ? [0, Math.round((total - 1) / 3), Math.round(((total - 1) * 2) / 3), total - 1]
+      : sections.map((_, i) => i);
+    const roman = ["I", "II", "III", "IV"];
+
+    const rail = document.createElement("aside");
+    rail.className = "act-rail";
+    rail.setAttribute("aria-hidden", "true");
+
+    const track = document.createElement("span");
+    track.className = "act-rail-track";
+    const fill = document.createElement("span");
+    fill.className = "act-rail-fill";
+    track.append(fill);
+
+    const list = document.createElement("ol");
+    list.className = "act-rail-list";
+
+    const seen = new Set();
+    picks.forEach((sectionIndex, i) => {
+      if (seen.has(sectionIndex)) return;
+      seen.add(sectionIndex);
+      const el = sections[sectionIndex];
+      if (!el.id) el.id = "act-" + (i + 1);
+
+      const item = document.createElement("li");
+      item.className = "act-rail-item" + (i === 0 ? " is-active" : "");
+      item.dataset.act = el.id;
+
+      const number = document.createElement("b");
+      number.textContent = roman[i] || String(i + 1);
+      const label = document.createElement("span");
+      /* на страницах ботов заголовки двуязычные: берём английскую половину */
+      label.textContent = el.querySelector("h2").textContent.split("/")[0].replace(/\s+/g, " ").trim().toLowerCase();
+
+      item.append(number, label);
+      list.append(item);
+    });
+
+    if (list.children.length < 3) return;
+    rail.append(track, list);
+    document.body.append(rail);
+  }
+
+  buildRail();
+
   const rail = document.querySelector(".act-rail");
   if (!rail) return;
 
