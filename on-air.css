@@ -215,9 +215,9 @@ html.night .on-air-sub { color: rgba(255, 205, 196, .62); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* стрёк и дыхание гасим, а тихий маятник оставляем: он медленный и не мигает */
   .on-air.is-lit .on-air-word,
   .on-air.is-lit .on-air-tube,
-  .on-air.is-steady,
   .on-air.is-steady::before { animation: none !important; }
 
   .on-air.is-steady::before { opacity: .5; }
