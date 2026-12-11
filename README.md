@@ -59,7 +59,7 @@ The source of the Ceaseless Studio website: a static page set served by GitHub P
   <img src="assets/driven-by-desire.webp" alt="Driven By Desire key art" width="600">
 </p>
 
-The heart of the studio. Ceaseless Studio keeps order on the visual novel's Discord server, where both bots work: Ceaseless Bot (contracts, supporter roles, reports) and Maria (Cease's personal assistant). Supporters rise through five tiers: Newcomer, Wanderer, Rising Star, Seducer, Master of Desire.
+The heart of the studio. Ceaseless Studio keeps order on the visual novel's Discord server, where both bots work: Ceaseless Bot (contracts, supporter roles, reports) and Maria (Cease's personal assistant). Supporters rise through three paid tiers on Patreon and Boosty: New Face, Rising Star and Icon. The old Newcomer role is a tribute kept by early backers and is not sold.
 
 Rumi works on the other side of the studio: she keeps the Discord of F60 Collection, the second project.
 
